@@ -174,6 +174,11 @@ void FeatureExplorerPlugin::onFeatureDatasetSelectionChanged()
         _featureDataset->selectedLocalIndices(selection->indices, selected);
     }
 
+    if (selection->indices.size() > 0)
+    {
+        _explanationModel.computeSelectionDimensionRanks(selection->indices);
+    }
+
     ui().getExplanationWidget()->getHistogramChart().setRanking(selection->indices);
 
     ui().getExplanationWidget()->getHistogramChart().update();

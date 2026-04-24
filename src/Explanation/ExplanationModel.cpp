@@ -89,6 +89,25 @@ void Model::computeExplanationMethod()
 
 }
 
+void Model::computeSelectionDimensionRanks(std::vector<unsigned int>& selection)
+{
+    //std::vector<float> diffs(_dataset.getNumCols());
+    _selectionRanking.resize(_dataset.getNumCols());
+
+    for (int d = 0; d < _dataset.getNumCols(); d++)
+    {
+        float globalMean = _dataStatistics.means[d];
+        float localMean = 0;
+
+        for (const unsigned int idx : selection)
+            localMean += _dataset.getData()(idx, d);
+        if (!selection.empty())
+            localMean /= selection.size();
+
+        _selectionRanking[d] = abs(localMean - globalMean);
+    }
+}
+
 void Model::computeStatistics()
 {
     int numPoints = _dataset.getNumRows();

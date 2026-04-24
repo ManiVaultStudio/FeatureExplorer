@@ -41,6 +41,7 @@ public:
     ColorMapping& getColorMapping() { return _colorMapping; }
 
     void computeExplanationMethod();
+    void computeSelectionDimensionRanks(std::vector<unsigned int>& selection);
 
 private:
     void computeStatistics();
