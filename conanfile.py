@@ -17,10 +17,10 @@ class ProjectionExplorerConan(ConanFile):
     as described in https://github.com/ManiVaultStudio/core/wiki/Branch-naming-rules
     """
 
-    name = "ProjectionExplorer"
+    name = "FeatureExplorer"
     description = """Plugin for explaining projections in terms of feature data"""
-    topics = ("manivault", "plugin", "projection", "explorer")
-    url = "https://github.com/ManiVaultStudio/ProjectionExplorer"
+    topics = ("manivault", "plugin", "feature", "explorer")
+    url = "https://github.com/ManiVaultStudio/FeatureExplorer"
     author = "julianthijssen@gmail.com"
     license = "LGPL 3.0"
 
@@ -36,7 +36,7 @@ class ProjectionExplorerConan(ConanFile):
 
     scm = {
         "type": "git",
-        "subfolder": "hdps/ProjectionExplorer",
+        "subfolder": "hdps/FeatureExplorer",
         "url": "auto",
         "revision": "auto",
     }
@@ -109,7 +109,7 @@ class ProjectionExplorerConan(ConanFile):
 
     def _configure_cmake(self):
         cmake = CMake(self)
-        cmake.configure(build_script_folder="hdps/ProjectionExplorer")
+        cmake.configure(build_script_folder="hdps/FeatureExplorer")
         cmake.verbose = True
         return cmake
 
@@ -118,12 +118,12 @@ class ProjectionExplorerConan(ConanFile):
 
         cmake = self._configure_cmake()
         cmake.build(build_type="RelWithDebInfo")
-        cmake.build(build_type="Release")
+        #cmake.build(build_type="Release")
 
     def package(self):
         package_dir = pathlib.Path(self.build_folder, "package")
         relWithDebInfo_dir = package_dir / "RelWithDebInfo"
-        release_dir = package_dir / "Release"
+
         print("Packaging install dir: ", package_dir)
         subprocess.run(
             [
@@ -134,17 +134,6 @@ class ProjectionExplorerConan(ConanFile):
                 "RelWithDebInfo",
                 "--prefix",
                 relWithDebInfo_dir,
-            ]
-        )
-        subprocess.run(
-            [
-                "cmake",
-                "--install",
-                self.build_folder,
-                "--config",
-                "Release",
-                "--prefix",
-                release_dir,
             ]
         )
         
@@ -164,6 +153,6 @@ class ProjectionExplorerConan(ConanFile):
         self.cpp_info.relwithdebinfo.libdirs = ["RelWithDebInfo/lib"]
         self.cpp_info.relwithdebinfo.bindirs = ["RelWithDebInfo/Plugins", "RelWithDebInfo"]
         self.cpp_info.relwithdebinfo.includedirs = ["RelWithDebInfo/include", "RelWithDebInfo"]
-        self.cpp_info.release.libdirs = ["Release/lib"]
-        self.cpp_info.release.bindirs = ["Release/Plugins", "Release"]
-        self.cpp_info.release.includedirs = ["Release/include", "Release"]
+        #self.cpp_info.release.libdirs = ["Release/lib"]
+        #self.cpp_info.release.bindirs = ["Release/Plugins", "Release"]
+        #self.cpp_info.release.includedirs = ["Release/include", "Release"]
