@@ -23,6 +23,8 @@ public:
     std::vector<float> minRange;
     std::vector<float> maxRange;
     std::vector<float> ranges;
+    std::vector<float> p1;
+    std::vector<float> p99;
 };
 
 class Model

@@ -31,7 +31,7 @@ namespace
         {
             DataType type = dataset->getDataType();
 
-            if (type == PointType && dataset->hasProperty("PatchSeqType") && dataset->getProperty("PatchSeqType") == "E" || dataset->getProperty("PatchSeqType") == "M")
+            if (type == PointType && dataset->hasProperty("PatchSeqType") && dataset->getProperty("PatchSeqType") == "ephys" || dataset->getProperty("PatchSeqType") == "morphology")
                 patchseqDatasets.push_back(dataset);
         }
         return patchseqDatasets;
@@ -80,6 +80,11 @@ void FeatureExplorerPlugin::onNewFeatureDatasetLoaded()
     reset();
 
     _featureDataset = _userInterface.getSettingsAction().getCurrentDatasetAction().getCurrentDataset();
+
+    //for (size_t i = 0; i < _featureDataset->getNumPoints() * _featureDataset->getNumDimensions(); i++)
+    //{
+    //    std::cout << _featureDataset->getValueAt(i) << " ";
+    //}
 
     _explanationModel.setFeatureDataset(_featureDataset);
     _localToGlobalIndices.clear();

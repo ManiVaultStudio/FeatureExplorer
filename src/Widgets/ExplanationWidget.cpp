@@ -33,7 +33,7 @@ void HistogramChart::computeGlobalHistograms()
     // Compute global histograms
     for (int j = 0; j < numDimensions; j++)
     {
-        _globalHistograms[j].setRange(_explanationModel.getDataStatistics().minRange[j], _explanationModel.getDataStatistics().maxRange[j]);
+        _globalHistograms[j].setRange(_explanationModel.getDataStatistics().p1[j], _explanationModel.getDataStatistics().p99[j]);
         for (int i = 0; i < dataset.getNumRows(); i++)
         {
             _globalHistograms[j].addDataValue(dataset(i, j));
@@ -59,7 +59,7 @@ void HistogramChart::setRanking(const std::vector<unsigned int>& selection)
     // Compute local histograms
     for (int j = 0; j < numDimensions; j++)
     {
-        _localHistograms[j].setRange(_explanationModel.getDataStatistics().minRange[j], _explanationModel.getDataStatistics().maxRange[j]);
+        _localHistograms[j].setRange(_explanationModel.getDataStatistics().p1[j], _explanationModel.getDataStatistics().p99[j]);
         for (int i = 0; i < selection.size(); i++)
         {
             int si = selection[i];
@@ -152,7 +152,11 @@ void HistogramChart::paintEvent(QPaintEvent* event)
             {
                 float binHeight = ((float)globalHist.getBins()[b] / globalHighestBinValue);
                 if (std::isnan(binHeight)) binHeight = 0;
-                painter.fillRect(RANGE_OFFSET + b * globalBoxWidth, TOP_MARGIN + BOX_HEIGHT * i + 0, globalBoxWidth, binHeight * (BOX_HEIGHT-2) / 2, QColor(180, 180, 180));
+
+                const bool isOverflow = globalHist.isOverflowBin(b);
+                const QColor barColor = isOverflow ? QColor(255, 120, 60) : QColor(180, 180, 180);
+
+                painter.fillRect( RANGE_OFFSET + b * globalBoxWidth, TOP_MARGIN + BOX_HEIGHT * i + 0, globalBoxWidth, binHeight * (BOX_HEIGHT - 2) / 2, barColor);
             }
 
             // Draw local histograms
@@ -161,7 +165,11 @@ void HistogramChart::paintEvent(QPaintEvent* event)
             {
                 float binHeight = ((float)hist.getBins()[b] / localHighestBinValue);
                 if (std::isnan(binHeight)) binHeight = 0;
-                painter.fillRect(RANGE_OFFSET + b * boxWidth, TOP_MARGIN + BOX_HEIGHT * i + 0, boxWidth, -binHeight * (BOX_HEIGHT-2) / 2, QColor(0, 180, 225));
+
+                const bool isOverflow = hist.isOverflowBin(b);
+                const QColor barColor = isOverflow ? QColor(255, 120, 60) : QColor(0, 180, 225);
+
+                painter.fillRect(RANGE_OFFSET + b * boxWidth, TOP_MARGIN + BOX_HEIGHT * i + 0, boxWidth, -binHeight * (BOX_HEIGHT - 2) / 2, barColor);
             }
         }
     }

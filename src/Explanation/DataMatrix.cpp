@@ -26,7 +26,7 @@ void DataMatrix::fromDataset(mv::Dataset<Points> dataset, DataMatrix& dataMatrix
                 for (size_t d = 0; d < numDimensions; d++)
                 {
                     dataMatrix(i, d) = *(begin + (i * numDimensions + d));
-                    //std::cout << *(begin + (i * numDimensions + d)) << std::endl;
+                    //std::cout << "R: " << *(begin + (i * numDimensions + d)) << std::endl;
                 }
             }
 

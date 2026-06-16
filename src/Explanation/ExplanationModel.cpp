@@ -53,6 +53,30 @@ namespace
             topRankedDims[i] = indices[d];
         }
     }
+
+    std::pair<float, float> computePercentileRangeP1P99(std::vector<float>& values) // Reorders vector, don't use it after!
+    {
+        if (values.empty())
+            return { 0, 0 };
+
+        const std::size_t n = values.size();
+
+        const std::size_t k1 = static_cast<std::size_t>(std::floor(0.01 * static_cast<double>(n - 1)));
+        const std::size_t k99 = static_cast<std::size_t>(std::floor(0.99 * static_cast<double>(n - 1)));
+
+        std::nth_element(values.begin(), values.begin() + k1, values.end());
+        const double p1 = values[k1];
+
+        std::nth_element(values.begin(), values.begin() + k99, values.end());
+        const double p99 = values[k99];
+
+        return { p1, p99 };
+    }
+
+    float clampToRange(float value, float minValue, float maxValue)
+    {
+        return std::max(minValue, std::min(value, maxValue));
+    }
 }
 
 namespace Explanation
@@ -91,20 +115,34 @@ void Model::computeExplanationMethod()
 
 void Model::computeSelectionDimensionRanks(std::vector<unsigned int>& selection)
 {
-    //std::vector<float> diffs(_dataset.getNumCols());
     _selectionRanking.resize(_dataset.getNumCols());
 
     for (int d = 0; d < _dataset.getNumCols(); d++)
     {
-        float globalMean = _dataStatistics.means[d];
-        float localMean = 0;
+        const float p1 = _dataStatistics.p1[d];
+        const float p99 = _dataStatistics.p99[d];
 
+        float globalMean = 0.0f;
+        for (int i = 0; i < _dataset.getNumRows(); i++)
+        {
+            const float value = _dataset(i, d);
+            globalMean += clampToRange(value, p1, p99);
+        }
+
+        if (_dataset.getNumRows() > 0)
+            globalMean /= _dataset.getNumRows();
+
+        float localMean = 0.0f;
         for (const unsigned int idx : selection)
-            localMean += _dataset.getData()(idx, d);
+        {
+            const float value = _dataset(idx, d);
+            localMean += clampToRange(value, p1, p99);
+        }
+
         if (!selection.empty())
             localMean /= selection.size();
 
-        _selectionRanking[d] = abs(localMean - globalMean);
+        _selectionRanking[d] = std::abs(localMean - globalMean);
     }
 }
 
@@ -118,12 +156,16 @@ void Model::computeStatistics()
     _dataStatistics.minRange.clear();
     _dataStatistics.maxRange.clear();
     _dataStatistics.ranges.clear();
+    _dataStatistics.p1.clear();
+    _dataStatistics.p99.clear();
 
     _dataStatistics.means.resize(numDimensions);
     _dataStatistics.variances.resize(numDimensions);
     _dataStatistics.minRange.resize(numDimensions, std::numeric_limits<float>::max());
     _dataStatistics.maxRange.resize(numDimensions, -std::numeric_limits<float>::max());
     _dataStatistics.ranges.resize(numDimensions, 0);
+    _dataStatistics.p1.resize(numDimensions, 0);
+    _dataStatistics.p99.resize(numDimensions, 0);
 
     for (int j = 0; j < numDimensions; j++)
     {
@@ -149,6 +191,16 @@ void Model::computeStatistics()
         }
         variance /= numPoints;
         _dataStatistics.variances[j] = variance;
+
+        std::vector<float> values(numPoints); // Values reordered, don't use it afterward
+        for (int i = 0; i < numPoints; i++)
+            values[i] = _dataset(i, j);
+
+        auto p1p99 = computePercentileRangeP1P99(values); // Reorders values, don't use it afterward
+        _dataStatistics.p1[j] = p1p99.first;
+        _dataStatistics.p99[j] = p1p99.second;
+
+        qDebug() << "DIM: " << j << " - " << p1p99.first << p1p99.second;
     }
     for (int j = 0; j < numDimensions; j++)
     {
