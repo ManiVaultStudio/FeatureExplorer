@@ -5,6 +5,7 @@
 #include <ClusterData/ClusterData.h>
 
 #include <event/Event.h>
+#include <util/Serialization.h>
 #include <graphics/Vector2f.h>
 #include <graphics/Vector3f.h>
 
@@ -196,7 +197,7 @@ void FeatureExplorerPlugin::fromVariantMap(const QVariantMap& variantMap)
 {
     ViewPlugin::fromVariantMap(variantMap);
 
-    variantMapMustContain(variantMap, "SettingsAction");
+    mv::util::variantMapMustContain(variantMap, "SettingsAction");
 
     _userInterface.getSettingsAction().fromVariantMap(variantMap["SettingsAction"].toMap());
 }

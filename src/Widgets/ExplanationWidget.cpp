@@ -85,7 +85,6 @@ void HistogramChart::paintEvent(QPaintEvent* event)
     //    return;
     //}
 
-    std::cout << ">>>>>>>>>>>>>>>>>>>>>>> BarChart::paintEvent" << std::endl;
     auto start = std::chrono::high_resolution_clock::now();
 
     const DataMatrix& dataset = _explanationModel.getDataset();
@@ -113,7 +112,6 @@ void HistogramChart::paintEvent(QPaintEvent* event)
     float TOP_MARGIN = 30;
 
     int maxDimensionShown = height() / BOX_HEIGHT;
-    qDebug() << "Max dims shown: " << maxDimensionShown;
 
     auto& dimNames = _explanationModel.getDataset().getDimensionNames();
     if (dimNames.empty())
